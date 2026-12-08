@@ -102,7 +102,11 @@ export function NodesInstanced({
         tmpScale.setScalar(scale),
       );
       mesh.setMatrixAt(i, tmpMatrix);
-      tmpColor.copy(baseColor).lerp(GLOW_COLOR, next);
+      // >1 al pasar el ratón: el nodo supera el umbral del bloom y "se enciende".
+      tmpColor
+        .copy(baseColor)
+        .lerp(GLOW_COLOR, next)
+        .multiplyScalar(1 + next * 0.8);
       mesh.setColorAt(i, tmpColor);
     });
 

@@ -1,5 +1,12 @@
 import { motion, type Variants } from "framer-motion";
 import type { ReactNode } from "react";
+import { useSceneStore } from "@/store/useSceneStore";
+
+/** Solo con el toggle manual del sitio: fundido sin desplazar. Las entradas de la UI se animan siempre
+ *  (decisión de Pau, commit 488f2f0); los efectos pesados de la escena sí respetan prefers-reduced-motion. */
+function useStill() {
+  return useSceneStore((s) => s.reducedMotion);
+}
 
 /**
  * Curva expo-out: arranque rápido, frenada larga. Es la firma del scroll de
@@ -21,9 +28,9 @@ function buildVariants(variant: RevealVariant, distance: number): Variants {
 }
 
 /**
- * Animación de entrada al hacer scroll. `MotionConfig reducedMotion="user"` en
- * la raíz de la app ya neutraliza el desplazamiento/escala cuando el usuario
- * prefiere movimiento reducido (queda solo el fade).
+ * Animación de entrada al hacer scroll. Con el toggle manual se neutraliza el
+ * desplazamiento/escala y el escalonado (queda el fade). Las entradas se animan
+ * siempre aunque el sistema pida menos movimiento (decisión de Pau).
  *
  * Con `stagger`, los `<Reveal.Item>` hijos entran escalonados en vez de a la
  * vez — usar para listas (tarjetas de proyecto, skills).
@@ -47,18 +54,21 @@ export function Reveal({
   amount?: number;
   stagger?: number;
 }) {
+  const still = useStill();
   return (
     <motion.div
       className={className}
-      variants={buildVariants(variant, distance)}
+      variants={buildVariants(still ? "fade" : variant, distance)}
       initial="hidden"
       whileInView="visible"
       viewport={{ once: true, amount }}
       transition={{
-        duration,
+        duration: still ? 0.3 : duration,
         delay,
         ease: EASE_REVEAL,
-        ...(stagger ? { staggerChildren: stagger, delayChildren: delay } : {}),
+        ...(stagger && !still
+          ? { staggerChildren: stagger, delayChildren: delay }
+          : {}),
       }}
     >
       {children}
@@ -76,11 +86,12 @@ function RevealItem({
   className?: string;
   distance?: number;
 }) {
+  const still = useStill();
   return (
     <motion.div
       className={className}
-      variants={buildVariants("up", distance)}
-      transition={{ duration: 0.7, ease: EASE_REVEAL }}
+      variants={buildVariants(still ? "fade" : "up", distance)}
+      transition={{ duration: still ? 0.3 : 0.7, ease: EASE_REVEAL }}
     >
       {children}
     </motion.div>

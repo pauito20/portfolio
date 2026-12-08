@@ -9,6 +9,10 @@ interface SceneState {
   focusedNodeId: string | null;
   tier: DeviceTier;
   reducedMotion: boolean;
+  /** `prefers-reduced-motion: reduce` del sistema. Solo apaga los efectos
+   * "extra" (galaxia con paralaje, estelas, inclinación de tarjetas…); el
+   * grafo base sigue la decisión de `reducedMotion` (ver abajo). */
+  systemReducedMotion: boolean;
   canvasVisible: boolean;
 
   setActiveSection: (id: SectionId) => void;
@@ -16,6 +20,7 @@ interface SceneState {
   setFocusedNodeId: (id: string | null) => void;
   setTier: (tier: DeviceTier) => void;
   setReducedMotion: (value: boolean) => void;
+  setSystemReducedMotion: (value: boolean) => void;
   setCanvasVisible: (value: boolean) => void;
 }
 
@@ -29,6 +34,9 @@ export const useSceneStore = create<SceneState>((set, get) => ({
   // (MotionToggle) o `setReducedMotion` lo desactivan. Decisión explícita del
   // propietario del sitio, no la recomendación general de accesibilidad.
   reducedMotion: false,
+  systemReducedMotion:
+    typeof window !== "undefined" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches,
   canvasVisible: true,
 
   setActiveSection: (id) => {
@@ -45,5 +53,18 @@ export const useSceneStore = create<SceneState>((set, get) => ({
     set({ tier });
   },
   setReducedMotion: (value) => set({ reducedMotion: value }),
+  setSystemReducedMotion: (value) => set({ systemReducedMotion: value }),
   setCanvasVisible: (value) => set({ canvasVisible: value }),
 }));
+
+/**
+ * ¿Se permiten los efectos enriquecidos (paralaje, estelas, inclinación…)?
+ * No en gama baja, ni con `prefers-reduced-motion`, ni con el toggle manual.
+ */
+export function selectRichEffects(s: SceneState): boolean {
+  return s.tier !== "low" && !s.reducedMotion && !s.systemReducedMotion;
+}
+
+export function useRichEffects(): boolean {
+  return useSceneStore(selectRichEffects);
+}
