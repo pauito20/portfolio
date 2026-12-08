@@ -3,7 +3,7 @@ import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import { laidOutNodes } from "@/data/graphLayout";
 import { graphEdges } from "@/data/graph";
-import { useSceneStore } from "@/store/useSceneStore";
+import { useSceneStore, useRichEffects } from "@/store/useSceneStore";
 import { pulseFragmentShader, pulseVertexShader } from "./materials/glsl";
 
 const PULSES_PER_EDGE = 2;
@@ -16,6 +16,7 @@ const GROUP_COLOR: Record<string, string> = {
 export function DataPulses() {
   const meshRef = useRef<THREE.InstancedMesh>(null!);
   const reducedMotion = useSceneStore((s) => s.reducedMotion);
+  const rich = useRichEffects();
 
   const { geometry, material, count } = useMemo(() => {
     const byId = new Map(laidOutNodes.map((n) => [n.id, n]));
@@ -60,7 +61,11 @@ export function DataPulses() {
     geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0, 0), 6);
 
     const mat = new THREE.ShaderMaterial({
-      uniforms: { uTime: { value: 0 }, uMotion: { value: 1 } },
+      uniforms: {
+        uTime: { value: 0 },
+        uMotion: { value: 1 },
+        uTrail: { value: 0 },
+      },
       vertexShader: pulseVertexShader,
       fragmentShader: pulseFragmentShader,
       transparent: true,
@@ -78,6 +83,9 @@ export function DataPulses() {
     // eslint-disable-next-line react-hooks/immutability
     material.uniforms.uTime.value = clock.elapsedTime;
     material.uniforms.uMotion.value = reducedMotion ? 0 : 1;
+    // Estela de cometa solo con efectos ricos (no en gama baja ni con
+    // prefers-reduced-motion): sin ella, el pulso vuelve a ser un punto.
+    material.uniforms.uTrail.value = rich ? 1 : 0;
   });
 
   if (count === 0) return null;

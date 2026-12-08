@@ -1,5 +1,6 @@
 import type { RefObject } from "react";
 import { Lights } from "./Lights";
+import { Starfield } from "./Starfield";
 import { GraphRoot } from "./GraphRoot";
 import { CameraRig } from "./CameraRig";
 import { Effects } from "./Effects";
@@ -13,6 +14,7 @@ export function Hero3D({
   return (
     <>
       <Lights />
+      <Starfield />
       <GraphRoot />
       <CameraRig />
       <Effects />

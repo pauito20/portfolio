@@ -1,5 +1,6 @@
 import { Section } from "@/components/ui/Section";
 import { Reveal } from "@/components/ui/Reveal";
+import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Card } from "@/components/ui/Card";
 import { TileGrid } from "@/components/ui/TileGrid";
 import { skillGroups } from "@/data/skills";
@@ -20,12 +21,11 @@ export function Expertise({
       ariaLabel={t("expertise.title")}
     >
       <TileGrid variant="ambient" />
-      <Reveal>
-        <h2 className="text-headline font-semibold tracking-tight text-ink">
-          {t("expertise.title")}
-        </h2>
-        <p className="mt-2 text-ink-dim">{t("expertise.subtitle")}</p>
-      </Reveal>
+      <SectionHeading
+        index="03"
+        title={t("expertise.title")}
+        subtitle={t("expertise.subtitle")}
+      />
 
       <Reveal
         delay={0.1}

@@ -1,5 +1,6 @@
 import { Section } from "@/components/ui/Section";
 import { Reveal } from "@/components/ui/Reveal";
+import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Timeline } from "@/components/ui/Timeline";
 import { experience } from "@/data/experience";
 import { useLocale } from "@/i18n/useLocale";
@@ -17,11 +18,7 @@ export function Experience({
       registerRef={registerRef}
       ariaLabel={t("experience.title")}
     >
-      <Reveal>
-        <h2 className="text-headline font-semibold tracking-tight text-ink">
-          {t("experience.title")}
-        </h2>
-      </Reveal>
+      <SectionHeading index="02" title={t("experience.title")} />
       <Reveal delay={0.1} className="mt-10">
         <Timeline items={experience} />
       </Reveal>

@@ -10,9 +10,11 @@ import { Experience } from "@/components/sections/Experience";
 import { Expertise } from "@/components/sections/Expertise";
 import { Projects } from "@/components/sections/Projects";
 import { useSectionObserver } from "@/hooks/useSectionObserver";
+import { useSyncSystemReducedMotion } from "@/hooks/usePrefersReducedMotion";
 
 export default function App() {
   const { register } = useSectionObserver();
+  useSyncSystemReducedMotion();
   const tooltipRef = useRef<HTMLDivElement>(null);
 
   return (
