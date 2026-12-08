@@ -23,7 +23,7 @@ export function SectionHeading({
   subtitle?: string;
   align?: "start" | "center";
 }) {
-  const still = useSceneStore((s) => s.systemReducedMotion || s.reducedMotion);
+  const still = useSceneStore((s) => s.reducedMotion);
   const centered = align === "center";
 
   const container: Variants = {

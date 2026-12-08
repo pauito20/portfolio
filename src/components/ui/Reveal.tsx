@@ -2,9 +2,10 @@ import { motion, type Variants } from "framer-motion";
 import type { ReactNode } from "react";
 import { useSceneStore } from "@/store/useSceneStore";
 
-/** Con `prefers-reduced-motion` o el toggle manual: solo fundido, sin desplazar. */
+/** Solo con el toggle manual del sitio: fundido sin desplazar. Las entradas de la UI se animan siempre
+ *  (decisión de Pau, commit 488f2f0); los efectos pesados de la escena sí respetan prefers-reduced-motion. */
 function useStill() {
-  return useSceneStore((s) => s.systemReducedMotion || s.reducedMotion);
+  return useSceneStore((s) => s.reducedMotion);
 }
 
 /**
@@ -27,9 +28,9 @@ function buildVariants(variant: RevealVariant, distance: number): Variants {
 }
 
 /**
- * Animación de entrada al hacer scroll. Con `prefers-reduced-motion` del
- * sistema (o el toggle manual) se neutraliza el desplazamiento/escala y el
- * escalonado: queda solo el fade. El grafo 3D no depende de esto.
+ * Animación de entrada al hacer scroll. Con el toggle manual se neutraliza el
+ * desplazamiento/escala y el escalonado (queda el fade). Las entradas se animan
+ * siempre aunque el sistema pida menos movimiento (decisión de Pau).
  *
  * Con `stagger`, los `<Reveal.Item>` hijos entran escalonados en vez de a la
  * vez — usar para listas (tarjetas de proyecto, skills).
