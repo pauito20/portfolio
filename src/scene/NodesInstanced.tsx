@@ -81,6 +81,10 @@ export function NodesInstanced({
     mesh.instanceMatrix.needsUpdate = true;
     if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
     mesh.computeBoundingSphere();
+    // Las esferas vuelven a su tamaño y color base: el estado animado también se reinicia, para que la zona
+    // despejada y el brillo se recalculen (antes, tras un cambio de calidad gráfica, dejaban de aplicarse).
+    clear.current = new Float32Array(nodes.length);
+    glow.current = new Float32Array(nodes.length);
   }, [nodes, baseColor, radius]);
 
   // Mutación imperativa intencionada: los uniforms de three.js (material,
@@ -113,7 +117,8 @@ export function NodesInstanced({
       const clearCurrent = clear.current[i];
       const clearNext = THREE.MathUtils.damp(clearCurrent, clearTarget, 6, dt);
 
-      if (next === current && Math.abs(clearNext - clearCurrent) < 0.0005) {
+      // Se compara con el objetivo, no con el paso del frame: con dt pequeños el paso es diminuto aunque falte camino.
+      if (next === current && Math.abs(clearTarget - clearCurrent) < 0.0005) {
         return;
       }
 
