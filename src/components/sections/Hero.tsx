@@ -24,7 +24,7 @@ export function Hero({
     <section
       id="hero"
       ref={registerRef}
-      className="relative flex min-h-screen flex-col justify-center"
+      className="relative flex min-h-screen flex-col justify-center overflow-x-clip"
     >
       {/* La cámara se acerca mucho al grafo en el resto de secciones (ver
           cameraKeyframes.ts) — con las esferas nuevas, brillantes y con
@@ -42,7 +42,16 @@ export function Hero({
 
       <div className="pointer-events-none absolute inset-0 -z-[5] bg-gradient-to-b from-bg/10 via-bg/40 to-bg" />
 
-      <div className="relative mx-auto w-full max-w-3xl px-6 py-32 text-center sm:px-8">
+      <div className="relative isolate mx-auto w-full max-w-3xl px-6 py-32 text-center sm:px-8">
+        {/* Velo de legibilidad: complementa la zona despejada del grafo
+            (src/data/heroClearZone.ts). Con fondo al 85 % sobre el texto, el
+            contraste de ink-dim (#9aa5b1) es ≥ 5,1:1 aunque por detrás pase
+            blanco puro (y ≥ 7:1 para el resto de colores del hero). En móvil
+            el texto ocupa todo el ancho: banda vertical; en escritorio, elipse. */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 inset-y-8 -z-10 bg-[linear-gradient(to_bottom,transparent,rgb(10_14_23/0.85)_12%,rgb(10_14_23/0.85)_88%,transparent)] sm:-inset-x-24 sm:inset-y-0 sm:bg-[radial-gradient(closest-side,rgb(10_14_23/0.85)_88%,transparent)]"
+        />
         <p className="text-eyebrow font-semibold tracking-widest text-glow uppercase">
           {t("hero.kicker")}
         </p>

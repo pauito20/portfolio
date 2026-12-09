@@ -5,6 +5,7 @@ import type { ThreeEvent } from "@react-three/fiber";
 import type { LaidOutNode } from "@/types/graph";
 import type { DeviceTier } from "@/store/useSceneStore";
 import { useSceneStore } from "@/store/useSceneStore";
+import { heroClearZoneFactor } from "@/data/heroClearZone";
 import { activateNode } from "./activateNode";
 import { createNodeMaterial } from "./materials/nodeMaterial";
 
@@ -31,6 +32,12 @@ const tmpMatrix = new THREE.Matrix4();
 const tmpQuat = new THREE.Quaternion();
 const tmpScale = new THREE.Vector3();
 const tmpColor = new THREE.Color();
+const tmpPos = new THREE.Vector3();
+/** Color de fondo (--color-bg): hacia él se oscurecen las esferas tapadas por el texto. */
+const BG_COLOR = new THREE.Color("#0a0e17");
+/** En el centro de la zona despejada la esfera queda al 30 % de tamaño y casi fundida con el fondo. */
+const CLEAR_MIN_SCALE = 0.3;
+const CLEAR_DIM = 0.85;
 
 export function NodesInstanced({
   nodes,
@@ -42,10 +49,13 @@ export function NodesInstanced({
 }: NodesInstancedProps) {
   const meshRef = useRef<THREE.InstancedMesh>(null!);
   const glow = useRef<Float32Array>(new Float32Array(nodes.length));
+  /** Atenuación actual por la zona despejada del hero (0 = normal, 1 = máxima). */
+  const clear = useRef<Float32Array>(new Float32Array(nodes.length));
   const baseColor = useMemo(() => new THREE.Color(color), [color]);
   const tier = useSceneStore((s) => s.tier);
   const hoveredNodeId = useSceneStore((s) => s.hoveredNodeId);
   const focusedNodeId = useSceneStore((s) => s.focusedNodeId);
+  const isHero = useSceneStore((s) => s.activeSection === "hero");
   const setHoveredNodeId = useSceneStore((s) => s.setHoveredNodeId);
 
   const [widthSegments, heightSegments] = SEGMENTS[tier];
@@ -71,13 +81,17 @@ export function NodesInstanced({
     mesh.instanceMatrix.needsUpdate = true;
     if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
     mesh.computeBoundingSphere();
+    // Las esferas vuelven a su tamaño y color base: el estado animado también se reinicia, para que la zona
+    // despejada y el brillo se recalculen (antes, tras un cambio de calidad gráfica, dejaban de aplicarse).
+    clear.current = new Float32Array(nodes.length);
+    glow.current = new Float32Array(nodes.length);
   }, [nodes, baseColor, radius]);
 
   // Mutación imperativa intencionada: los uniforms de three.js (material,
   // memoizado) se actualizan así en cada frame, no hay forma inmutable de
   // animarlos.
   // eslint-disable-next-line react-hooks/immutability
-  useFrame((_, dt) => {
+  useFrame(({ camera, size }, dt) => {
     const mesh = meshRef.current;
     if (!mesh) return;
 
@@ -90,12 +104,33 @@ export function NodesInstanced({
         node.id === hoveredNodeId || node.id === focusedNodeId ? 1 : 0;
       const current = glow.current[i];
       const next = THREE.MathUtils.damp(current, target, 9, dt);
-      if (Math.abs(next - current) < 0.0008 && next === current) return;
+
+      // Zona despejada: solo en la portada y nunca sobre el nodo que el
+      // usuario está señalando. El grupo rota, así que se proyecta cada frame.
+      let clearTarget = 0;
+      if (isHero && target === 0) {
+        tmpPos.set(...node.position).applyMatrix4(mesh.matrixWorld).project(camera);
+        if (tmpPos.z < 1) {
+          clearTarget = heroClearZoneFactor(tmpPos.x, tmpPos.y, size);
+        }
+      }
+      const clearCurrent = clear.current[i];
+      const clearNext = THREE.MathUtils.damp(clearCurrent, clearTarget, 6, dt);
+
+      // Se compara con el objetivo, no con el paso del frame: con dt pequeños el paso es diminuto aunque falte camino.
+      if (next === current && Math.abs(clearTarget - clearCurrent) < 0.0005) {
+        return;
+      }
 
       glow.current[i] = next;
+      clear.current[i] = clearNext;
       dirty = true;
 
-      const scale = radius * node.weight * (1 + next * 0.4);
+      const scale =
+        radius *
+        node.weight *
+        (1 + next * 0.4) *
+        (1 - clearNext * (1 - CLEAR_MIN_SCALE));
       tmpMatrix.compose(
         new THREE.Vector3(...node.position),
         tmpQuat.identity(),
@@ -106,7 +141,8 @@ export function NodesInstanced({
       tmpColor
         .copy(baseColor)
         .lerp(GLOW_COLOR, next)
-        .multiplyScalar(1 + next * 0.8);
+        .multiplyScalar(1 + next * 0.8)
+        .lerp(BG_COLOR, clearNext * CLEAR_DIM);
       mesh.setColorAt(i, tmpColor);
     });
 
