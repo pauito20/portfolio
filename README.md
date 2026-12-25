@@ -42,8 +42,8 @@ npm run format      # prettier --write .
   que no existe todavía. Añadirlo o quitar el botón.
 - **`profile.email`** (`src/data/profile.ts`) — actualmente el email corporativo de Lãberit.
   Revisar si conviene un email personal para una web de búsqueda activa de empleo.
-- **`public/og.png`** — no existe; la meta `og:image` en `index.html` apunta a él. Sin esta
-  imagen, los previews de LinkedIn/Twitter no mostrarán imagen.
+- **`public/og.png`** — captura de la portada (1200×630, 15/12/2026). Si cambia el hero, regenerarla;
+  `og:image` va con URL absoluta porque el sitio vive bajo `/portfolio/`.
 - Las URLs de `index.html`/`robots.txt`/`sitemap.xml` asumen el repo `pauito20/portfolio` en
   GitHub Pages. Ajustar si el repo final tiene otro nombre.
 
